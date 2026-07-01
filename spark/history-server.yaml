@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-history-server
+  namespace: dp-spark
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spark-history-server
+  template:
+    metadata:
+      labels:
+        app: spark-history-server
+    spec:
+      serviceAccountName: spark-sa
+      containers:
+      - name: history-server
+        image: your-registry.internal/spark-operator/spark:v3.5.0
+        command:
+        - /opt/spark/sbin/start-history-server.sh
+        env:
+        - name: SPARK_HISTORY_OPTS
+          value: >
+            -Dspark.history.fs.logDirectory=s3a://dp-airflow/spark-event-logs
+            -Dspark.hadoop.fs.s3a.endpoint=https://ecs.internal.company.com:9021
+            -Dspark.hadoop.fs.s3a.path.style.access=true
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: dell-s3-credentials
+              key: access-key
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dell-s3-credentials
+              key: secret-key
+        ports:
+        - containerPort: 18080
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "512Mi"
+          limits:
+            cpu: "1"
+            memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spark-history-server
+  namespace: dp-spark
+spec:
+  selector:
+    app: spark-history-server
+  ports:
+  - port: 18080
+    targetPort: 18080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: spark-history-server
+  namespace: dp-spark
+spec:
+  to:
+    kind: Service
+    name: spark-history-server
+  port:
+    targetPort: 18080
+  tls:
+    termination: edge

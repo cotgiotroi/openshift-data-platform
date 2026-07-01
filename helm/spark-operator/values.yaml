@@ -1,0 +1,30 @@
+sparkJobNamespace: "dp-spark"
+serviceAccounts:
+  spark:
+    create: false
+    name: spark-sa
+  sparkoperator:
+    create: true
+    name: spark-operator-sa
+
+webhook:
+  enable: true
+  port: 8080
+
+metrics:
+  enable: true
+  port: 10254
+  endpoint: /metrics
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "256Mi"
+  limits:
+    cpu: "1000m"
+    memory: "512Mi"
+
+image:
+  repository: your-registry.internal/spark-operator/spark-operator
+  tag: v1beta2-1.4.0-3.5.0
+  pullPolicy: IfNotPresent
