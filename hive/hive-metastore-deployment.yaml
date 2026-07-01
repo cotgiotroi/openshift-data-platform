@@ -1,0 +1,91 @@
+# hive/hive-metastore-deployment.yaml
+# NOTE: The apache/hive:3.1.3 base image does NOT include S3A JARs (hadoop-aws,
+# aws-java-sdk-bundle). You MUST build a custom image adding these JARs to
+# /opt/hive/lib/ before deploying. See: https://hive.apache.org/downloads.html
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hive-metastore
+  namespace: dp-platform
+  labels:
+    app: hive-metastore
+    app.kubernetes.io/part-of: data-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hive-metastore
+  template:
+    metadata:
+      labels:
+        app: hive-metastore
+    spec:
+      containers:
+      - name: hive-metastore
+        image: your-registry.internal/apache/hive:3.1.3
+        command: ["/opt/hive/bin/hive", "--service", "metastore"]
+        env:
+        - name: SERVICE_NAME
+          value: metastore
+        - name: DB_DRIVER
+          value: postgres
+        - name: SERVICE_OPTS
+          value: >-
+            -Djavax.jdo.option.ConnectionDriverName=org.postgresql.Driver
+            -Djavax.jdo.option.ConnectionURL=jdbc:postgresql://hive-postgres.dp-platform.svc:5432/hive_metastore
+            -Djavax.jdo.option.ConnectionUserName=hive
+            -Dhive.metastore.warehouse.dir=s3a://dp-curated/warehouse
+            -Dfs.s3a.endpoint=https://ecs.internal.company.com:9021
+            -Dfs.s3a.path.style.access=true
+            -Dfs.s3a.connection.ssl.enabled=true
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: dell-s3-credentials
+              key: access-key
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dell-s3-credentials
+              key: secret-key
+        - name: JAVAX_JDO_OPTION_CONNECTIONPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: hive-postgres-credentials
+              key: POSTGRES_PASSWORD
+        ports:
+        - name: thrift
+          containerPort: 9083
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "512Mi"
+          limits:
+            cpu: "1"
+            memory: "2Gi"
+        livenessProbe:
+          tcpSocket:
+            port: 9083
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        readinessProbe:
+          tcpSocket:
+            port: 9083
+          initialDelaySeconds: 30
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hive-metastore
+  namespace: dp-platform
+  labels:
+    app: hive-metastore
+spec:
+  selector:
+    app: hive-metastore
+  ports:
+  - name: thrift
+    port: 9083
+    targetPort: 9083
+  type: ClusterIP

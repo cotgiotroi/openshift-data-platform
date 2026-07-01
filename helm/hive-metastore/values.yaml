@@ -1,0 +1,45 @@
+# helm/hive-metastore/values.yaml
+# Hive Metastore configuration pointing to PostgreSQL and Dell ECS S3
+# Note: Apache Hive image must include hadoop-aws and aws-java-sdk-bundle JARs for S3A support
+# Custom image recommended: build from apache/hive:3.1.3 with added S3A dependencies
+
+image:
+  repository: your-registry.internal/apache/hive
+  tag: "3.1.3"
+  pullPolicy: IfNotPresent
+
+postgresql:
+  enabled: true
+  image:
+    repository: your-registry.internal/postgres
+    tag: "15"
+  persistence:
+    enabled: true
+    size: 20Gi
+  credentials:
+    database: hive_metastore
+    user: hive
+    secretName: hive-postgres-credentials
+
+s3:
+  endpoint: "https://ecs.internal.company.com:9021"
+  pathStyleAccess: "true"
+  credentialsSecret: dell-s3-credentials
+
+hiveConf:
+  hive.metastore.warehouse.dir: "s3a://dp-curated/warehouse"
+  hive.metastore.uris: "thrift://0.0.0.0:9083"
+  hive.metastore.schema.verification: "false"
+  datanucleus.autoCreateSchema: "true"
+  datanucleus.fixedDatastore: "false"
+
+resources:
+  requests:
+    cpu: "200m"
+    memory: "512Mi"
+  limits:
+    cpu: "1"
+    memory: "2Gi"
+
+namespace: dp-platform
+replicas: 1
