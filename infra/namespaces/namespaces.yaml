@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: List
+items:
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    name: dp-spark
+    labels:
+      app.kubernetes.io/part-of: data-platform
+      env: production
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    name: dp-flink
+    labels:
+      app.kubernetes.io/part-of: data-platform
+      env: production
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    name: dp-airflow
+    labels:
+      app.kubernetes.io/part-of: data-platform
+      env: production
+- apiVersion: v1
+  kind: Namespace
+  metadata:
+    name: dp-platform
+    labels:
+      app.kubernetes.io/part-of: data-platform
+      env: production
