@@ -1,0 +1,34 @@
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: dp-test-flink
+  namespace: dp-flink
+spec:
+  image: your-registry.internal/flink:1.18
+  flinkVersion: v1_18
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: "2"
+    parallelism.default: "2"
+  serviceAccount: flink-sa
+  podTemplate:
+    spec:
+      containers:
+      - name: flink-main-container
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "512Mi"
+          limits:
+            cpu: "1"
+            memory: "1Gi"
+  jobManager:
+    resource:
+      memory: "1024m"
+      cpu: 0.5
+    replicas: 1
+  taskManager:
+    resource:
+      memory: "1024m"
+      cpu: 0.5
+    replicas: 2
+  mode: standalone

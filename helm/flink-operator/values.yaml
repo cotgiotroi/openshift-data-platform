@@ -1,0 +1,26 @@
+webhook:
+  create: true
+
+operatorPod:
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "256Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+defaultConfiguration:
+  create: true
+  append: true
+  flink-conf.yaml: |+
+    kubernetes.operator.reconcile.interval: 15 s
+    kubernetes.operator.observer.progress-check.interval: 5 s
+
+watchNamespaces: ["dp-flink"]
+
+rbac:
+  operatorRole:
+    create: true
+  operatorRoleBinding:
+    create: true

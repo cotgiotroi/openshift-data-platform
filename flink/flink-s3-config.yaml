@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flink-s3-config
+  namespace: dp-flink
+data:
+  flink-conf.yaml: |
+    s3.endpoint: https://ecs.internal.company.com:9021
+    s3.path.style.access: true
+    s3.ssl.enabled: true
+    fs.allowed-fallback-filesystems: s3
+    state.backend: rocksdb
+    state.checkpoints.dir: s3://dp-staging/flink-checkpoints
+    state.savepoints.dir: s3://dp-staging/flink-savepoints
+    high-availability: ZOOKEEPER
+    high-availability.storageDir: s3://dp-staging/flink-ha
