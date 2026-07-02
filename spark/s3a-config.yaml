@@ -35,4 +35,8 @@ data:
         <name>fs.s3a.aws.credentials.provider</name>
         <value>org.apache.hadoop.fs.s3a.SimpleAWSCredentialsProvider</value>
       </property>
+      <property>
+        <name>hive.metastore.uris</name>
+        <value>thrift://hive-metastore.dp-platform.svc:9083</value>
+      </property>
     </configuration>

@@ -12,5 +12,6 @@ data:
     state.backend: rocksdb
     state.checkpoints.dir: s3://dp-staging/flink-checkpoints
     state.savepoints.dir: s3://dp-staging/flink-savepoints
-    high-availability: ZOOKEEPER
+    high-availability: KUBERNETES
     high-availability.storageDir: s3://dp-staging/flink-ha
+    hive.metastore.uris: thrift://hive-metastore.dp-platform.svc:9083

@@ -1,4 +1,12 @@
-adminPassword: "CHANGE_ME_VIA_SECRET"
+# Pre-create this secret before helm install:
+# oc create secret generic grafana-admin-secret \
+#   --namespace=dp-platform \
+#   --from-literal=admin-user=admin \
+#   --from-literal=admin-password="$(openssl rand -hex 24)"
+admin:
+  existingSecret: grafana-admin-secret
+  userKey: admin-user
+  passwordKey: admin-password
 
 persistence:
   enabled: true
