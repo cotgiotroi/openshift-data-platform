@@ -1,0 +1,28 @@
+{
+  "uid": "flink-dashboard",
+  "title": "Flink JobManager Metrics",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Flink TaskSlots Available",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "flink_taskmanager_task_slots_available",
+          "legendFormat": "Available Slots",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      }
+    }
+  ],
+  "schemaVersion": 30,
+  "version": 1,
+  "timezone": "browser",
+  "description": "Dashboard for monitoring Flink JobManager metrics"
+}

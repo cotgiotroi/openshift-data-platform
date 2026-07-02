@@ -1,0 +1,29 @@
+adminPassword: "CHANGE_ME_VIA_SECRET"
+
+persistence:
+  enabled: true
+  size: 5Gi
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+    - name: Prometheus
+      type: prometheus
+      url: http://prometheus-operated.dp-platform.svc:9090
+      isDefault: true
+
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+    - name: data-platform
+      orgId: 1
+      folder: "Data Platform"
+      type: file
+      disableDeletion: false
+      options:
+        path: /var/lib/grafana/dashboards/data-platform
+
+dashboardsConfigMaps:
+  data-platform: "grafana-dashboards"

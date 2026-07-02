@@ -1,0 +1,30 @@
+prometheus:
+  prometheusSpec:
+    retention: 30d
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 50Gi
+    additionalScrapeConfigs:
+    - job_name: spark-operator
+      static_configs:
+      - targets: ["dp-spark-operator.dp-spark.svc:10254"]
+      metrics_path: /metrics
+
+    - job_name: flink-jobmanager
+      kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names: [dp-flink]
+      relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_label_component]
+        regex: jobmanager
+        action: keep
+      metrics_path: /
+
+    - job_name: airflow
+      static_configs:
+      - targets: ["dp-airflow-statsd.dp-airflow.svc:9102"]

@@ -1,0 +1,28 @@
+{
+  "uid": "spark-dashboard",
+  "title": "Spark Operator Metrics",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Spark Application Count",
+      "type": "graph",
+      "targets": [
+        {
+          "expr": "spark_app_count",
+          "legendFormat": "App Count",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      }
+    }
+  ],
+  "schemaVersion": 30,
+  "version": 1,
+  "timezone": "browser",
+  "description": "Dashboard for monitoring Spark operator metrics"
+}
