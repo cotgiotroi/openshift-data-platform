@@ -1,0 +1,92 @@
+executor: KubernetesExecutor
+
+airflowVersion: "2.8.1"
+defaultAirflowTag: "2.8.1"
+
+images:
+  airflow:
+    repository: your-registry.internal/apache/airflow
+    tag: "2.8.1-python3.11"
+    pullPolicy: IfNotPresent
+
+dags:
+  gitSync:
+    enabled: true
+    repo: "https://git.internal.company.com/data-platform/airflow-dags.git"
+    branch: main
+    subPath: "dags"
+    period: 60
+    credentialsSecret: git-credentials
+
+webserver:
+  replicas: 1
+  service:
+    type: ClusterIP
+  resources:
+    requests:
+      cpu: "200m"
+      memory: "512Mi"
+    limits:
+      cpu: "1"
+      memory: "1Gi"
+
+scheduler:
+  replicas: 1
+  resources:
+    requests:
+      cpu: "200m"
+      memory: "512Mi"
+    limits:
+      cpu: "1"
+      memory: "1Gi"
+
+workers:
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+
+serviceAccount:
+  create: false
+  name: airflow-sa
+
+postgresql:
+  enabled: true
+  image:
+    repository: your-registry.internal/postgres
+    tag: "15"
+  auth:
+    existingSecret: "airflow-postgres-secret"
+    secretKeys:
+      adminPasswordKey: password
+
+config:
+  core:
+    executor: KubernetesExecutor
+    load_examples: "False"
+  kubernetes:
+    namespace: dp-airflow
+    worker_service_account_name: airflow-sa
+    delete_worker_pods: "True"
+    delete_worker_pods_on_failure: "False"
+
+env:
+- name: AIRFLOW__LOGGING__REMOTE_LOGGING
+  value: "True"
+- name: AIRFLOW__LOGGING__REMOTE_BASE_LOG_FOLDER
+  value: "s3://dp-airflow/airflow-logs"
+- name: AIRFLOW__LOGGING__REMOTE_LOG_CONN_ID
+  value: "dell_ecs_s3"
+- name: AWS_ACCESS_KEY_ID
+  valueFrom:
+    secretKeyRef:
+      name: dell-s3-credentials
+      key: access-key
+- name: AWS_SECRET_ACCESS_KEY
+  valueFrom:
+    secretKeyRef:
+      name: dell-s3-credentials
+      key: secret-key
